@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz-Übersicht – Ernährungstherapie</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0d7377 0%, #14a085 50%, #07c0ba 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+  .container { max-width: 700px; margin: 0 auto; }
+  .header { text-align: center; color: white; margin-bottom: 30px; }
+  .header h1 { font-size: 32px; font-weight: 800; margin-bottom: 8px; }
+  .header p { font-size: 16px; opacity: 0.85; }
+  .semester-group { margin-bottom: 28px; }
+  .semester-label { color: rgba(255,255,255,0.7); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; padding-left: 4px; }
+  .quiz-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-bottom: 10px;
+  }
+  .quiz-card:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.15); }
+  .quiz-emoji { font-size: 36px; flex-shrink: 0; }
+  .quiz-info h3 { font-size: 16px; color: #0d7377; font-weight: 700; }
+  .quiz-info p { font-size: 13px; color: #999; margin-top: 2px; }
+  .quiz-info .badge { display: inline-block; background: #e8f5f5; color: #0d7377; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+  .arrow { margin-left: auto; color: #0d7377; font-size: 18px; flex-shrink: 0; }
+  .footer { text-align: center; color: white; margin-top: 30px; opacity: 0.7; font-size: 13px; }
+  .total-badge { display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 4px 14px; border-radius: 20px; font-size: 13px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Quiz-Sammlung</h1>
+    <p>Ernährungstherapie – Interaktive Lernquizze</p>
+    <div class="total-badge">9 Quizze · 93 Fragen</div>
+  </div>
+
+  <div class="semester-group">
+    <div class="semester-label">1. Semester</div>
+    <a href="Quiz_Herz_Kreislauf.html" class="quiz-card">
+      <div class="quiz-emoji">❤️</div>
+      <div class="quiz-info">
+        <h3>Herz-Kreislauf & Stoffwechselerkrankungen</h3>
+        <p>Adipositas, BMI, Diabetes, Dyslipoproteinämie, Hypertonie</p>
+        <span class="badge">12 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+    <a href="Quiz_Sporternaehrung.html" class="quiz-card">
+      <div class="quiz-emoji">🏃</div>
+      <div class="quiz-info">
+        <h3>Sporternährung & Energiebedarf</h3>
+        <p>PAL-Werte, Makronährstoffe, L-Carnitin, Kreatin, Koffein</p>
+        <span class="badge">10 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+  </div>
+
+  <div class="semester-group">
+    <div class="semester-label">2. Semester</div>
+    <a href="Quiz_Nahrungsmittelunvertraeglichkeiten.html" class="quiz-card">
+      <div class="quiz-emoji">🔬</div>
+      <div class="quiz-info">
+        <h3>Nahrungsmittelunverträglichkeiten</h3>
+        <p>Fruktose, Laktose, Histamin, Zöliakie</p>
+        <span class="badge">9 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+    <a href="Quiz_Darmerkrankungen_Leber.html" class="quiz-card">
+      <div class="quiz-emoji">🫁</div>
+      <div class="quiz-info">
+        <h3>Darmerkrankungen, Leber & Rheuma</h3>
+        <p>NAFLD, CED (Morbus Crohn/Colitis), Rheuma, Obstipation</p>
+        <span class="badge">10 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+  </div>
+
+  <div class="semester-group">
+    <div class="semester-label">3. Semester</div>
+    <a href="Quiz_Antientzuendliche_Kost.html" class="quiz-card">
+      <div class="quiz-emoji">🌿</div>
+      <div class="quiz-info">
+        <h3>Antientzündliche Kost & Neuroinflammation</h3>
+        <p>Entzündungsmechanismen, chronische Erkrankungen, Ernährung</p>
+        <span class="badge">8 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+    <a href="Quiz_Ketogene_Ernaehrungstherapie.html" class="quiz-card">
+      <div class="quiz-emoji">🥑</div>
+      <div class="quiz-info">
+        <h3>Ketogene Ernährungstherapie</h3>
+        <p>Geschichte, Wirkmechanismen, Kontraindikationen, Praxis</p>
+        <span class="badge">12 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+  </div>
+
+  <div class="semester-group">
+    <div class="semester-label">4. Semester</div>
+    <a href="Quiz_Nierenernaehrung.html" class="quiz-card">
+      <div class="quiz-emoji">🫘</div>
+      <div class="quiz-info">
+        <h3>Ernährungstherapie bei Nierenerkrankungen</h3>
+        <p>Prädialyse, Dialyse, Elektrolyte, Proteinzufuhr</p>
+        <span class="badge">10 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+  </div>
+
+  <div class="semester-group">
+    <div class="semester-label">Grundlagen</div>
+    <a href="Quiz_Energiebilanz.html" class="quiz-card">
+      <div class="quiz-emoji">⚡</div>
+      <div class="quiz-info">
+        <h3>Energiebilanz & D-A-CH-Referenzwerte</h3>
+        <p>Energieberechnung, Sarkopenie, Sportspezifik</p>
+        <span class="badge">9 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+  </div>
+
+  <div class="semester-group">
+    <div class="semester-label">10. Semester</div>
+    <a href="Quiz_Longevity.html" class="quiz-card">
+      <div class="quiz-emoji">🌟</div>
+      <div class="quiz-info">
+        <h3>Longevity – Ernährung für 100+</h3>
+        <p>Biologisches Altern, DO-Health-Studie, Blueprint Protocol</p>
+        <span class="badge">10 Fragen</span>
+      </div>
+      <div class="arrow"></div>
+    </a>
+  </div>
+
+  <div class="footer">
+    <p>Ernährungstherapie – MHB Fontane · Quiz-Sammlung 2024/2025</p>
+  </div>
+</div>
+</body>
+</html>

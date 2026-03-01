@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Ernährungstherapie bei Nierenerkrankungen</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0d7377 0%, #14a085 50%, #07c0ba 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .quiz-container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .header .emoji { font-size: 48px; }
+  .header h1 {
+    font-size: 22px;
+    color: #0d7377;
+    margin-top: 10px;
+    font-weight: 700;
+  }
+  .header .subtitle {
+    color: #888;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .progress-bar {
+    background: #e8f5f5;
+    border-radius: 10px;
+    height: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #0d7377, #14a085);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+  .progress-text {
+    text-align: right;
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 24px;
+  }
+  .question-number {
+    font-size: 12px;
+    color: #14a085;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option {
+    padding: 14px 18px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #4a5568;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option:hover:not(.answered) {
+    border-color: #14a085;
+    background: #f0fdfd;
+    color: #0d7377;
+  }
+  .option .letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f0f4f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .option.correct {
+    border-color: #38a169;
+    background: #f0fff4;
+    color: #276749;
+  }
+  .option.correct .letter {
+    background: #38a169;
+    color: white;
+  }
+  .option.wrong {
+    border-color: #e53e3e;
+    background: #fff5f5;
+    color: #c53030;
+  }
+  .option.wrong .letter {
+    background: #e53e3e;
+    color: white;
+  }
+  .option.answered { cursor: default; }
+  .feedback {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 12px;
+    display: none;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .feedback.correct-fb {
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    color: #276749;
+  }
+  .feedback.wrong-fb {
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #c53030;
+  }
+  .feedback strong { font-weight: 700; }
+  .next-btn {
+    margin-top: 24px;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #0d7377, #14a085);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.2s;
+  }
+  .next-btn:hover { opacity: 0.9; }
+  /* Results screen */
+  .results {
+    text-align: center;
+    display: none;
+  }
+  .results .score-emoji { font-size: 64px; }
+  .results h2 { font-size: 26px; color: #0d7377; margin: 16px 0 8px; }
+  .results .score-display {
+    font-size: 52px;
+    font-weight: 800;
+    color: #0d7377;
+    margin: 16px 0;
+  }
+  .results .score-label { color: #888; margin-bottom: 24px; }
+  .grade-bar {
+    background: #e8f5f5;
+    border-radius: 20px;
+    height: 16px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .grade-fill {
+    background: linear-gradient(90deg, #0d7377, #38a169);
+    height: 100%;
+    border-radius: 20px;
+    transition: width 1s ease 0.3s;
+  }
+  .grade-text {
+    font-size: 20px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 30px;
+    display: inline-block;
+    margin: 12px 0;
+  }
+  .grade-A { background: #f0fff4; color: #276749; }
+  .grade-B { background: #ebf8ff; color: #2b6cb0; }
+  .grade-C { background: #fffff0; color: #744210; }
+  .grade-D { background: #fff5f5; color: #c53030; }
+  .restart-btn {
+    margin-top: 24px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #0d7377, #14a085);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .restart-btn:hover { opacity: 0.9; }
+  .correct-count { margin: 8px 0; color: #666; }
+  @media (max-width: 500px) {
+    .quiz-container { padding: 24px 20px; }
+    .question-text { font-size: 16px; }
+    .option { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="header">
+    <div class="emoji">🫘</div>
+    <h1>Ernährungstherapie bei Nierenerkrankungen</h1>
+    <div class="subtitle">4. Semester – Ernährungstherapie</div>
+  </div>
+  <div id="quiz-body">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="question-number" id="q-number"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Weiter →</button>
+  </div>
+  <div class="results" id="results">
+    <div class="score-emoji" id="result-emoji"></div>
+    <h2>Quiz abgeschlossen!</h2>
+    <div class="score-display" id="final-score"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="grade-bar"><div class="grade-fill" id="grade-fill"></div></div>
+    <div class="grade-text" id="grade-text"></div>
+    <div class="correct-count" id="correct-count"></div>
+    <button class="restart-btn" onclick="restart()">🔄 Quiz wiederholen</button>
+  </div>
+</div>
+<script>
+const questions = [
+  {
+    "question": "Was ist das Hauptziel der diätetischen Therapie bei Nierenerkrankungen?",
+    "options": [
+      "Maximale Gewichtsreduktion",
+      "Vorbeugung von Mangelernährung und Verhinderung des Körperproteinabbaus",
+      "Erhöhung der Urinausscheidung",
+      "Vollständige Proteinrestriktion"
+    ],
+    "correct": 1,
+    "explanation": "Ziel der diätetischen Therapie ist die Vorbeugung von Mangelernährung, um den Abbau von Körperproteinen und damit den Anstieg harnpflichtiger Substanzen zu verhindern."
+  },
+  {
+    "question": "In welchen CKD-Stadien ist eine Verlangsamung der Progression durch diätetische Maßnahmen möglich?",
+    "options": [
+      "In allen Stadien gleichermaßen",
+      "Nur in den fortgeschrittenen Stadien G4 und G5",
+      "Nur in den ersten beiden Stadien",
+      "Ausschließlich nach Dialysebeginn"
+    ],
+    "correct": 2,
+    "explanation": "Eine Verlangsamung des Verlaufs ist nur in den ersten beiden Stadien möglich. In den fortgeschrittenen CKD-Stadien G4 und G5 hat die Proteinrestriktion keinen entscheidenden Einfluss mehr."
+  },
+  {
+    "question": "Wie hoch ist die empfohlene moderate Proteinzufuhr in der Prädialysephase?",
+    "options": [
+      "0,2–0,4 g EW/kg KG/Tag",
+      "Ca. 0,8 g EW/kg KG/Tag (Bereich 0,6–1 g)",
+      "1,5–2,0 g EW/kg KG/Tag",
+      "2,5–3,0 g EW/kg KG/Tag"
+    ],
+    "correct": 1,
+    "explanation": "In der Prädialysephase wird eine moderate Proteinzufuhr von ca. 0,8 g/kg KG/Tag (Bereich 0,6–1 g) empfohlen, um die Progression der Nierenerkrankung zu verlangsamen."
+  },
+  {
+    "question": "Welche Elektrolyte müssen bei fortgeschrittenen Nierenerkrankungen besonders überwacht werden?",
+    "options": [
+      "Eisen, Kupfer, Mangan, Zink",
+      "Phosphat, Kalium, Natrium, Calcium",
+      "Chlorid, Bicarbonat, Fluorid, Jod",
+      "Magnesium, Selen, Molybdän, Chrom"
+    ],
+    "correct": 1,
+    "explanation": "In fortgeschrittenen Stadien müssen besonders der Elektrolythaushalt (Phosphat, Kalium, Natrium, Calcium) sowie Flüssigkeitshaushalt, Spurenelemente und Vitamine überwacht werden."
+  },
+  {
+    "question": "Wie verändert sich der Proteinstoffwechsel bei Niereninsuffizienz?",
+    "options": [
+      "Proteinsynthese gesteigert, Proteinabbau gehemmt",
+      "Proteinsynthese vermindert, Proteinabbau stimuliert, Fettabbau gehemmt",
+      "Sowohl Synthese als auch Abbau sind unverändert",
+      "Nur Fettabbau ist gestört, Protein bleibt normal"
+    ],
+    "correct": 1,
+    "explanation": "Bei Niereninsuffizienz ist die Proteinsynthese vermindert und der Proteinabbau stimuliert, zusätzlich ist der Fettabbau gehemmt – was die Ernährungstherapie besonders komplex macht."
+  },
+  {
+    "question": "Welche Kostform wird für Prädialysepatienten als bevorzugt empfohlen?",
+    "options": [
+      "Hochkalorische Mischkost mit viel Fleisch",
+      "Ketogene Ernährung",
+      "Ovo-lacto-vegetabile Kost",
+      "Vegane Rohkost"
+    ],
+    "correct": 2,
+    "explanation": "Für Prädialysepatienten wird ein Fokus auf ovo-lacto-vegetabile Kost empfohlen, unter Berücksichtigung von Bedarf und Körperzusammensetzung."
+  },
+  {
+    "question": "Was passiert durch Niereninsuffizienz mit der gastrointestinalen Funktion?",
+    "options": [
+      "Verbesserte Absorption aller Nährstoffe",
+      "Keine Veränderungen im GI-Trakt",
+      "Störung der gastrointestinalen Motilität, Magenentleerung und Nährstoffabsorption",
+      "Ausschließlich Veränderungen der Magenazidität"
+    ],
+    "correct": 2,
+    "explanation": "Niereninsuffizienz führt zu einer Störung der gastrointestinalen Motilität und Magenentleerung sowie gestörter Absorption von Nährstoffen (ggf. Einsatz von Prokinetika nötig)."
+  },
+  {
+    "question": "Was soll bei Prädialysepatienten bezüglich Körpergewicht angestrebt werden?",
+    "options": [
+      "Maximales Übergewicht als Energie-Reserve",
+      "Starker Gewichtsverlust zur Entlastung der Nieren",
+      "Normalgewicht, Vermeidung von Muskelmasseverlust und Malnutrition",
+      "BMI unter 18,5 kg/m²"
+    ],
+    "correct": 2,
+    "explanation": "Bei Prädialysepatienten soll Normalgewicht angestrebt werden, mit besonderem Fokus auf die Vermeidung von Muskelmasseverlust und Malnutrition."
+  },
+  {
+    "question": "Warum wird die Ernährung an der Dialyse als besonders anspruchsvoll bezeichnet?",
+    "options": [
+      "Weil Patienten besonders hohe Appetitlosigkeit zeigen",
+      "Wegen der komplexen, individualisierten Einschränkungen bei Elektrolyten, Flüssigkeit und Nährstoffen",
+      "Weil nur spezielle Diätküchen das Essen zubereiten dürfen",
+      "Wegen der hohen Kosten der Dialysekost"
+    ],
+    "correct": 1,
+    "explanation": "Die Ernährung an der Dialyse gilt als sehr anspruchsvoll, da eine Vielzahl an komplexen, individualisierten Einschränkungen bei Elektrolyten, Flüssigkeit und Nährstoffen beachtet werden müssen."
+  },
+  {
+    "question": "Was verursacht Niereninsuffizienz zusätzlich zu den Volumen- und Elektrolytstörungen?",
+    "options": [
+      "Ausschließlich Veränderungen des Fettstoffwechsels",
+      "Eine grundsätzliche Änderung des 'milieu interieur' mit Auswirkungen auf Protein-, KH- und Fettstoffwechsel",
+      "Nur erhöhtes kardiovaskuläres Risiko",
+      "Lediglich Veränderungen des Hormonstatus"
+    ],
+    "correct": 1,
+    "explanation": "Alle Formen der Niereninsuffizienz verursachen eine grundsätzliche Änderung des 'milieu interieur' mit spezifischen Auswirkungen auf Protein-, Aminosäuren-, KH- und Fettstoffwechsel."
+  }
+];
+
+let current = 0;
+let score = 0;
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('progress-text').textContent = `Frage ${current + 1} von ${questions.length}`;
+  document.getElementById('q-number').textContent = `Frage ${current + 1}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectAnswer(i, q.correct, q.explanation);
+    opts.appendChild(div);
+  });
+}
+
+function selectAnswer(selected, correct, explanation) {
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('answered'));
+  opts.forEach(o => o.onclick = null);
+  
+  const fb = document.getElementById('feedback');
+  
+  if (selected === correct) {
+    opts[selected].classList.add('correct');
+    fb.className = 'feedback correct-fb';
+    fb.innerHTML = '<strong>✅ Richtig!</strong> ' + explanation;
+    score++;
+  } else {
+    opts[selected].classList.add('wrong');
+    opts[correct].classList.add('correct');
+    fb.className = 'feedback wrong-fb';
+    fb.innerHTML = '<strong>❌ Leider falsch.</strong> Die richtige Antwort ist: <strong>' + questions[current].options[correct] + '</strong>. ' + explanation;
+  }
+  
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = current < questions.length - 1 ? 'Weiter →' : 'Ergebnis anzeigen';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-body').style.display = 'none';
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+  
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = pct + '%';
+  document.getElementById('score-label').textContent = score + ' von ' + questions.length + ' Fragen richtig beantwortet';
+  
+  setTimeout(() => {
+    document.getElementById('grade-fill').style.width = pct + '%';
+  }, 100);
+  
+  let emoji, grade, gradeClass;
+  if (pct >= 90) { emoji='🏆'; grade='Sehr gut – Ausgezeichnet!'; gradeClass='grade-A'; }
+  else if (pct >= 75) { emoji='🥇'; grade='Gut – Weiter so!'; gradeClass='grade-B'; }
+  else if (pct >= 60) { emoji='👍'; grade='Befriedigend – Fast geschafft!'; gradeClass='grade-C'; }
+  else { emoji='📚'; grade='Noch etwas Übung nötig'; gradeClass='grade-D'; }
+  
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('grade-text').className = 'grade-text ' + gradeClass;
+  document.getElementById('grade-text').textContent = grade;
+  document.getElementById('correct-count').textContent = '📊 ' + score + '/' + questions.length + ' korrekte Antworten';
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  document.getElementById('quiz-body').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>

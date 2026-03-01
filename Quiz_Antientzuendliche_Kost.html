@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Antientzündliche Kost & Neuroinflammation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0d7377 0%, #14a085 50%, #07c0ba 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .quiz-container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .header .emoji { font-size: 48px; }
+  .header h1 {
+    font-size: 22px;
+    color: #0d7377;
+    margin-top: 10px;
+    font-weight: 700;
+  }
+  .header .subtitle {
+    color: #888;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  .progress-bar {
+    background: #e8f5f5;
+    border-radius: 10px;
+    height: 8px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #0d7377, #14a085);
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+  .progress-text {
+    text-align: right;
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 24px;
+  }
+  .question-number {
+    font-size: 12px;
+    color: #14a085;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .question-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .option {
+    padding: 14px 18px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    color: #4a5568;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option:hover:not(.answered) {
+    border-color: #14a085;
+    background: #f0fdfd;
+    color: #0d7377;
+  }
+  .option .letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f0f4f8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .option.correct {
+    border-color: #38a169;
+    background: #f0fff4;
+    color: #276749;
+  }
+  .option.correct .letter {
+    background: #38a169;
+    color: white;
+  }
+  .option.wrong {
+    border-color: #e53e3e;
+    background: #fff5f5;
+    color: #c53030;
+  }
+  .option.wrong .letter {
+    background: #e53e3e;
+    color: white;
+  }
+  .option.answered { cursor: default; }
+  .feedback {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 12px;
+    display: none;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .feedback.correct-fb {
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    color: #276749;
+  }
+  .feedback.wrong-fb {
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #c53030;
+  }
+  .feedback strong { font-weight: 700; }
+  .next-btn {
+    margin-top: 24px;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #0d7377, #14a085);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.2s;
+  }
+  .next-btn:hover { opacity: 0.9; }
+  /* Results screen */
+  .results {
+    text-align: center;
+    display: none;
+  }
+  .results .score-emoji { font-size: 64px; }
+  .results h2 { font-size: 26px; color: #0d7377; margin: 16px 0 8px; }
+  .results .score-display {
+    font-size: 52px;
+    font-weight: 800;
+    color: #0d7377;
+    margin: 16px 0;
+  }
+  .results .score-label { color: #888; margin-bottom: 24px; }
+  .grade-bar {
+    background: #e8f5f5;
+    border-radius: 20px;
+    height: 16px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .grade-fill {
+    background: linear-gradient(90deg, #0d7377, #38a169);
+    height: 100%;
+    border-radius: 20px;
+    transition: width 1s ease 0.3s;
+  }
+  .grade-text {
+    font-size: 20px;
+    font-weight: 700;
+    padding: 8px 20px;
+    border-radius: 30px;
+    display: inline-block;
+    margin: 12px 0;
+  }
+  .grade-A { background: #f0fff4; color: #276749; }
+  .grade-B { background: #ebf8ff; color: #2b6cb0; }
+  .grade-C { background: #fffff0; color: #744210; }
+  .grade-D { background: #fff5f5; color: #c53030; }
+  .restart-btn {
+    margin-top: 24px;
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #0d7377, #14a085);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .restart-btn:hover { opacity: 0.9; }
+  .correct-count { margin: 8px 0; color: #666; }
+  @media (max-width: 500px) {
+    .quiz-container { padding: 24px 20px; }
+    .question-text { font-size: 16px; }
+    .option { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="header">
+    <div class="emoji">🌿</div>
+    <h1>Antientzündliche Kost & Neuroinflammation</h1>
+    <div class="subtitle">3. Semester – Ernährungstherapie</div>
+  </div>
+  <div id="quiz-body">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="question-number" id="q-number"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Weiter →</button>
+  </div>
+  <div class="results" id="results">
+    <div class="score-emoji" id="result-emoji"></div>
+    <h2>Quiz abgeschlossen!</h2>
+    <div class="score-display" id="final-score"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="grade-bar"><div class="grade-fill" id="grade-fill"></div></div>
+    <div class="grade-text" id="grade-text"></div>
+    <div class="correct-count" id="correct-count"></div>
+    <button class="restart-btn" onclick="restart()">🔄 Quiz wiederholen</button>
+  </div>
+</div>
+<script>
+const questions = [
+  {
+    "question": "Was beschreibt der Begriff 'Neuroinflammation'?",
+    "options": [
+      "Entzündung der Gelenke durch Nervenschäden",
+      "Chronische Entzündung von Nervengewebe und des zentralen Nervensystems",
+      "Akute Entzündung nach einem Trauma",
+      "Entzündung durch Neurotoxine in der Nahrung"
+    ],
+    "correct": 1,
+    "explanation": "Neuroinflammation beschreibt Entzündungen von Nervengewebe – konkret eine chronische Entzündung des ZNS, die durch residente und periphere Immunzellen unterhalten wird."
+  },
+  {
+    "question": "Mit welchen Erkrankungen wird Neuroinflammation in Verbindung gebracht?",
+    "options": [
+      "Diabetes Typ 2, Bluthochdruck, Adipositas",
+      "Osteoporose, Arthrose, Rheuma",
+      "Multiple Sklerose (MS), Alzheimer, Fibromyalgie",
+      "Zöliakie, Morbus Crohn, Reizdarmsyndrom"
+    ],
+    "correct": 2,
+    "explanation": "Neuroinflammation wird mit neurodegenerativen Erkrankungen wie MS, Alzheimer und Fibromyalgie in Verbindung gebracht."
+  },
+  {
+    "question": "Was gilt inzwischen als wesentliches Merkmal des Alterns?",
+    "options": [
+      "Hormonmangel",
+      "Chronische Entzündung",
+      "Muskelabbau",
+      "Insulinresistenz"
+    ],
+    "correct": 1,
+    "explanation": "Chronische Entzündungen gelten als wesentliches Merkmal des Alterns und als Ursache chronischer Erkrankungen, die sich im Alterungsprozess entwickeln."
+  },
+  {
+    "question": "Was ist 'schlanke Fettleibigkeit' im Kontext chronischer Entzündungen?",
+    "options": [
+      "Untergewicht mit hohem Fettanteil sichtbar am Bauch",
+      "Normalgewicht mit erhöhtem Körperfettanteil – äußerlich nicht sichtbar, CRP oft stumm",
+      "Schnelles Abnehmen durch Sport",
+      "Fettleibigkeit ohne Herz-Kreislauf-Risiko"
+    ],
+    "correct": 1,
+    "explanation": "Schlanke Fettleibigkeit beschreibt Personen mit nur 1–2 kg Übergewicht, die äußerlich nicht auffallen, aber intern erhöhte Entzündungsmarker aufweisen können (CRP oft stumm)."
+  },
+  {
+    "question": "Welche Faktoren AUSSERHALB der Ernährung können chronische Entzündungen verursachen?",
+    "options": [
+      "Zuviel Gemüse, zu wenig Fleisch, zu viel Wasser",
+      "Schlaf- und Bewegungsmangel, chronischer Stress",
+      "Zu häufiges Essen, zu langes Fasten",
+      "Übermäßige Vitaminsupplementierung"
+    ],
+    "correct": 1,
+    "explanation": "Neben der Ernährung können Schlaf- und Bewegungsmangel sowie chronischer Stress chronische Entzündungen verursachen oder verstärken."
+  },
+  {
+    "question": "Was sind typische Zeichen einer chronischen Entzündung im Körper?",
+    "options": [
+      "Fieber, Schwellung, Rötung, Wärme",
+      "Schmerz, häufige Infekte, Konzentrationsschwäche, Abgeschlagenheit",
+      "Tachykardie, Hypertonie, Ödeme",
+      "Haarausfall, Nagelveränderungen, trockene Haut"
+    ],
+    "correct": 1,
+    "explanation": "Deutliche Entzündungszeichen bei chronischer Entzündung sind: Schmerz, häufige Infekte, Konzentrationsschwäche und allgemeine Abgeschlagenheit."
+  },
+  {
+    "question": "Wie viele bekannte Autoimmunkrankheiten münden in eine chronische Entzündung?",
+    "options": [
+      "Etwa 20",
+      "Etwa 40",
+      "Fast alle der rund 80 bekannten",
+      "Nur wenige (ca. 10)"
+    ],
+    "correct": 2,
+    "explanation": "Fast alle der rund 80 bekannten Autoimmunkrankheiten münden letztlich in eine chronische Entzündung, was die fundamentale Bedeutung des Entzündungsgeschehens zeigt."
+  },
+  {
+    "question": "Wann ist es sinnvoll, Ursachen für chronische Entzündungen außerhalb der Ernährung zu untersuchen?",
+    "options": [
+      "Sofort zu Beginn der Therapie",
+      "Erst wenn potenzielle Entzündungstrigger aus der Ernährung entfernt sind und der Darm sich erholt hat",
+      "Nur wenn Bluttests unauffällig sind",
+      "Erst nach 5 Jahren Diättherapie"
+    ],
+    "correct": 1,
+    "explanation": "Es ist sinnvoll, außerernährliche Ursachen erst zu untersuchen, wenn potenzielle Entzündungstrigger aus der Ernährung entfernt wurden und der Darm sich weitgehend erholt hat."
+  }
+];
+
+let current = 0;
+let score = 0;
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('progress-text').textContent = `Frage ${current + 1} von ${questions.length}`;
+  document.getElementById('q-number').textContent = `Frage ${current + 1}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectAnswer(i, q.correct, q.explanation);
+    opts.appendChild(div);
+  });
+}
+
+function selectAnswer(selected, correct, explanation) {
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('answered'));
+  opts.forEach(o => o.onclick = null);
+  
+  const fb = document.getElementById('feedback');
+  
+  if (selected === correct) {
+    opts[selected].classList.add('correct');
+    fb.className = 'feedback correct-fb';
+    fb.innerHTML = '<strong>✅ Richtig!</strong> ' + explanation;
+    score++;
+  } else {
+    opts[selected].classList.add('wrong');
+    opts[correct].classList.add('correct');
+    fb.className = 'feedback wrong-fb';
+    fb.innerHTML = '<strong>❌ Leider falsch.</strong> Die richtige Antwort ist: <strong>' + questions[current].options[correct] + '</strong>. ' + explanation;
+  }
+  
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = current < questions.length - 1 ? 'Weiter →' : 'Ergebnis anzeigen';
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-body').style.display = 'none';
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+  
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = pct + '%';
+  document.getElementById('score-label').textContent = score + ' von ' + questions.length + ' Fragen richtig beantwortet';
+  
+  setTimeout(() => {
+    document.getElementById('grade-fill').style.width = pct + '%';
+  }, 100);
+  
+  let emoji, grade, gradeClass;
+  if (pct >= 90) { emoji='🏆'; grade='Sehr gut – Ausgezeichnet!'; gradeClass='grade-A'; }
+  else if (pct >= 75) { emoji='🥇'; grade='Gut – Weiter so!'; gradeClass='grade-B'; }
+  else if (pct >= 60) { emoji='👍'; grade='Befriedigend – Fast geschafft!'; gradeClass='grade-C'; }
+  else { emoji='📚'; grade='Noch etwas Übung nötig'; gradeClass='grade-D'; }
+  
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('grade-text').className = 'grade-text ' + gradeClass;
+  document.getElementById('grade-text').textContent = grade;
+  document.getElementById('correct-count').textContent = '📊 ' + score + '/' + questions.length + ' korrekte Antworten';
+}
+
+function restart() {
+  current = 0;
+  score = 0;
+  document.getElementById('quiz-body').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>

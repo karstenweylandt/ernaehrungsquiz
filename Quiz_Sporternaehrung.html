@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Sporternährung & Energiebedarf</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0d7377 0%, #14a085 50%, #07c0ba 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .quiz-container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .header { text-align: center; margin-bottom: 30px; }
+  .header .emoji { font-size: 48px; }
+  .header h1 { font-size: 22px; color: #0d7377; margin-top: 10px; font-weight: 700; }
+  .header .subtitle { color: #888; font-size: 14px; margin-top: 4px; }
+  .progress-bar { background: #e8f5f5; border-radius: 10px; height: 8px; margin-bottom: 10px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, #0d7377, #14a085); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+  .progress-text { text-align: right; font-size: 13px; color: #888; margin-bottom: 24px; }
+  .question-number { font-size: 12px; color: #14a085; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .question-text { font-size: 18px; font-weight: 600; color: #2d3748; margin-bottom: 24px; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option { padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; font-size: 15px; color: #4a5568; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+  .option:hover:not(.answered) { border-color: #14a085; background: #f0fdfd; color: #0d7377; }
+  .option .letter { width: 28px; height: 28px; border-radius: 50%; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .option.correct { border-color: #38a169; background: #f0fff4; color: #276749; }
+  .option.correct .letter { background: #38a169; color: white; }
+  .option.wrong { border-color: #e53e3e; background: #fff5f5; color: #c53030; }
+  .option.wrong .letter { background: #e53e3e; color: white; }
+  .option.answered { cursor: default; }
+  .feedback { margin-top: 20px; padding: 16px; border-radius: 12px; display: none; font-size: 14px; line-height: 1.6; }
+  .feedback.correct-fb { background: #f0fff4; border: 1px solid #9ae6b4; color: #276749; }
+  .feedback.wrong-fb { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; }
+  .feedback strong { font-weight: 700; }
+  .next-btn { margin-top: 24px; width: 100%; padding: 14px; background: linear-gradient(135deg, #0d7377, #14a085); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; display: none; transition: opacity 0.2s; }
+  .next-btn:hover { opacity: 0.9; }
+  .results { text-align: center; display: none; }
+  .results .score-emoji { font-size: 64px; }
+  .results h2 { font-size: 26px; color: #0d7377; margin: 16px 0 8px; }
+  .results .score-display { font-size: 52px; font-weight: 800; color: #0d7377; margin: 16px 0; }
+  .results .score-label { color: #888; margin-bottom: 24px; }
+  .grade-bar { background: #e8f5f5; border-radius: 20px; height: 16px; overflow: hidden; margin: 16px 0; }
+  .grade-fill { background: linear-gradient(90deg, #0d7377, #38a169); height: 100%; border-radius: 20px; transition: width 1s ease 0.3s; }
+  .grade-text { font-size: 20px; font-weight: 700; padding: 8px 20px; border-radius: 30px; display: inline-block; margin: 12px 0; }
+  .grade-A { background: #f0fff4; color: #276749; }
+  .grade-B { background: #ebf8ff; color: #2b6cb0; }
+  .grade-C { background: #fffff0; color: #744210; }
+  .grade-D { background: #fff5f5; color: #c53030; }
+  .restart-btn { margin-top: 24px; padding: 14px 32px; background: linear-gradient(135deg, #0d7377, #14a085); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+  .restart-btn:hover { opacity: 0.9; }
+  .correct-count { margin: 8px 0; color: #666; }
+  .home-link { display: block; text-align: center; margin-top: 16px; color: #0d7377; text-decoration: none; font-size: 14px; }
+  .home-link:hover { text-decoration: underline; }
+  @media (max-width: 500px) { .quiz-container { padding: 24px 20px; } .question-text { font-size: 16px; } .option { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="header">
+    <div class="emoji">🏃</div>
+    <h1>Sporternährung & Energiebedarf</h1>
+    <div class="subtitle">1.2. Semester – Ernährungstherapie</div>
+  </div>
+  <div id="quiz-body">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="question-number" id="q-number"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Weiter →</button>
+  </div>
+  <div class="results" id="results">
+    <div class="score-emoji" id="result-emoji"></div>
+    <h2>Quiz abgeschlossen!</h2>
+    <div class="score-display" id="final-score"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="grade-bar"><div class="grade-fill" id="grade-fill"></div></div>
+    <div class="grade-text" id="grade-text"></div>
+    <div class="correct-count" id="correct-count"></div>
+    <button class="restart-btn" onclick="restart()">Quiz wiederholen</button>
+    <a href="Quiz_Startseite.html" class="home-link">Zurck zur bersicht</a>
+  </div>
+</div>
+<script>
+const questions = [
+  {
+    "question": "Wie wird der Energiebedarf eines Menschen berechnet?",
+    "options": [
+      "Körpergewicht × Körpergröße",
+      "Grundumsatz + Leistungsumsatz (Grundumsatz × PAL-Wert)",
+      "Nur Grundumsatz × 1,5",
+      "Gewicht × 24 Stunden"
+    ],
+    "correct": 1,
+    "explanation": "Energiebedarf = Grundumsatz + Leistungsumsatz. Der Leistungsumsatz ergibt sich aus Grundumsatz × PAL-Wert (Physical Activity Level = durchschnittlicher täglicher Energiebedarf als Mehrfaches des Grundumsatzes)."
+  },
+  {
+    "question": "Welchen PAL-Wert haben Leistungssportler (körperlich anstrengende berufliche Arbeit)?",
+    "options": [
+      "1,2–1,4",
+      "1,6–1,7",
+      "1,8–1,9",
+      "2,0–2,4"
+    ],
+    "correct": 3,
+    "explanation": "Leistungssportler und Personen mit körperlich anstrengender beruflicher Arbeit (Bauarbeiter, Landwirte, Waldarbeiter) haben PAL-Werte von 2,0–2,4. Büromenschen haben PAL 1,4–1,5."
+  },
+  {
+    "question": "Welcher Anteil des Energiebedarfs von Sportler:innen soll durch Kohlenhydrate gedeckt werden?",
+    "options": [
+      "Ca. 10–15 %",
+      "Ca. 30 %",
+      "Ca. 50 %",
+      "Ca. 70–80 %"
+    ],
+    "correct": 2,
+    "explanation": "Ca. 50 % des täglichen Energiebedarfs sollen durch Kohlenhydrate gedeckt werden. Kohlenhydrate sind die schnellste Energiequelle, besonders bei intensiven Ausdauerleistungen."
+  },
+  {
+    "question": "Wie viele Gramm Kohlenhydrate pro Stunde werden bei einem Training >2h empfohlen?",
+    "options": [
+      "10–15 g/h",
+      "30–60 g/h",
+      "80–100 g/h",
+      "150 g/h"
+    ],
+    "correct": 1,
+    "explanation": "Bei Training länger als 2 Stunden werden 30–60 g Kohlenhydrate pro Stunde empfohlen (z.B. eine Banane mit ~25 g KH), um Leistungsabbruch zu verhindern."
+  },
+  {
+    "question": "Wie hoch ist der erhöhte Proteinbedarf bei Ausdauer- und Kraftsportler:innen (>5h Training/Woche)?",
+    "options": [
+      "0,5–0,8 g/kg KG/Tag",
+      "0,8–1,0 g/kg KG/Tag",
+      "1,2–1,7 g/kg KG/Tag",
+      "3,0–4,0 g/kg KG/Tag"
+    ],
+    "correct": 2,
+    "explanation": "Bei Ausdauer- und Kraftsportarten mit über 5 h Training/Woche steigt der Bedarf auf 1,2–1,7 g/kg Körpergewicht. Die normale Empfehlung liegt bei 0,8 g/kg KG/Tag."
+  },
+  {
+    "question": "Wie viel Gramm Eiweiß kann der Körper pro Mahlzeit sinnvoll verwerten?",
+    "options": [
+      "10–15 g",
+      "30–40 g",
+      "60–80 g",
+      "100 g"
+    ],
+    "correct": 1,
+    "explanation": "Pro Mahlzeit kann der Körper lediglich 30–40 g Eiweiß verwerten. Es ist daher sinnvoll, die Proteinzufuhr auf mehrere Mahlzeiten aufzuteilen."
+  },
+  {
+    "question": "Wofür steht L-Carnitin als Supplement im Sport?",
+    "options": [
+      "Nachgewiesene Steigerung der Ausdauerleistung durch Fettverbrennung",
+      "Hypothese: Fettverbrennung – aber Studienlage zeigt keine verbesserte Fettverbrennung oder Ausdauerleistung",
+      "Steigerung der Muskelkraft bei Kraftsport",
+      "Reduktion von Muskelkater nach Training"
+    ],
+    "correct": 1,
+    "explanation": "L-Carnitin transportiert langkettige Fettsäuren in die Mitochondrien. Die Hypothese des 'FAT BURNER' konnte in Studien nicht belegt werden. Sport verursacht keinen Mehrbedarf, da L-Carnitin nach Fettoxidation unverbraucht vorliegt."
+  },
+  {
+    "question": "Bei welcher Belastungsform hat Kreatin nachweislich einen Effekt?",
+    "options": [
+      "Ausdauerläufe über 60 Minuten",
+      "Kurzzeitige intensive Belastung bis 30 Sekunden (Schnell- und Schnellkraftleistung)",
+      "Mittlere Intensität über 2–4 Stunden",
+      "Regenerationseinheiten mit niedriger Herzfrequenz"
+    ],
+    "correct": 1,
+    "explanation": "Kreatin hat nur Einfluss bei kurzzeitiger intensiver Belastung von bis zu 30 Sekunden. Für Bodybuilder sorgt es kurzfristig durch Wassereinlagerungen im Muskel für größer erscheinende Muskelmasse. Für Ausdauersportler nicht empfehlenswert."
+  },
+  {
+    "question": "Wie wirkt Koffein als Sportsupplement?",
+    "options": [
+      "Ausschließlich durch Dehydration und Gewichtsabnahme",
+      "Stimuliert ZNS und Herz-Kreislauf, steigert Wachheit, glykogensparender Effekt bei Trainierten",
+      "Erhöht direkt die Fettsäureoxidation ohne Nebenwirkungen",
+      "Steigert die Proteinsynthese nach dem Training"
+    ],
+    "correct": 1,
+    "explanation": "Koffein (3–9 mg/kg KG, 1h vor Belastung) stimuliert das zentrale Nervensystem, steigert Wachheit und Aufmerksamkeit und hat einen glykogensparenden Effekt – aber nur bei trainierten Sportler:innen. Ein Gewöhnungseffekt tritt ein."
+  },
+  {
+    "question": "Welche Fettsäuren sind für Regeneration, Hormonbalance und Muskelerhalt bei Sportler:innen besonders wichtig?",
+    "options": [
+      "Gesättigte Fettsäuren aus Butter und Schmalz",
+      "Transfettsäuren aus Margarine",
+      "Omega-3-Fettsäuren (aus Leinöl, Chia, Nüssen, fettem Fisch)",
+      "Mittelkettige Fettsäuren ausschließlich aus MCT-Öl"
+    ],
+    "correct": 2,
+    "explanation": "Omega-3-Fettsäuren sind für Regeneration, Hormonbalance sowie Muskelerhalt und -aufbau notwendig. Gute Quellen: Leinsamen, Leinöl, Chia, Nüsse, Olivenöl, Hanfsamen, fettreicher Fisch."
+  }
+];
+let current = 0, score = 0;
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('progress-text').textContent = `Frage ${current + 1} von ${questions.length}`;
+  document.getElementById('q-number').textContent = `Frage ${current + 1}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectAnswer(i, q.correct, q.explanation);
+    opts.appendChild(div);
+  });
+}
+function selectAnswer(selected, correct, explanation) {
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => { o.classList.add('answered'); o.onclick = null; });
+  const fb = document.getElementById('feedback');
+  if (selected === correct) {
+    opts[selected].classList.add('correct');
+    fb.className = 'feedback correct-fb';
+    fb.innerHTML = '<strong>Richtig!</strong> ' + explanation;
+    score++;
+  } else {
+    opts[selected].classList.add('wrong');
+    opts[correct].classList.add('correct');
+    fb.className = 'feedback wrong-fb';
+    fb.innerHTML = '<strong>Leider falsch.</strong> Die richtige Antwort ist: <strong>' + questions[current].options[correct] + '</strong>. ' + explanation;
+  }
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = current < questions.length - 1 ? 'Weiter →' : 'Ergebnis anzeigen';
+}
+function nextQuestion() {
+  current++;
+  if (current < questions.length) { showQuestion(); } else { showResults(); }
+}
+function showResults() {
+  document.getElementById('quiz-body').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = pct + '%';
+  document.getElementById('score-label').textContent = score + ' von ' + questions.length + ' Fragen richtig beantwortet';
+  setTimeout(() => { document.getElementById('grade-fill').style.width = pct + '%'; }, 100);
+  let emoji, grade, gradeClass;
+  if (pct >= 90) { emoji=''; grade='Sehr gut berschuss!'; gradeClass='grade-A'; }
+  else if (pct >= 75) { emoji=''; grade='Gut – Weiter so!'; gradeClass='grade-B'; }
+  else if (pct >= 60) { emoji=''; grade='Befriedigend – Fast geschafft!'; gradeClass='grade-C'; }
+  else { emoji=''; grade='Noch etwas bung ntig'; gradeClass='grade-D'; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('grade-text').className = 'grade-text ' + gradeClass;
+  document.getElementById('grade-text').textContent = grade;
+  document.getElementById('correct-count').textContent = '  ' + score + '/' + questions.length + ' korrekte Antworten';
+}
+function restart() {
+  current = 0; score = 0;
+  document.getElementById('quiz-body').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>

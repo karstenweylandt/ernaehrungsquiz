@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Herz-Kreislauf & Stoffwechselerkrankungen</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0d7377 0%, #14a085 50%, #07c0ba 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .quiz-container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .header { text-align: center; margin-bottom: 30px; }
+  .header .emoji { font-size: 48px; }
+  .header h1 { font-size: 22px; color: #0d7377; margin-top: 10px; font-weight: 700; }
+  .header .subtitle { color: #888; font-size: 14px; margin-top: 4px; }
+  .progress-bar { background: #e8f5f5; border-radius: 10px; height: 8px; margin-bottom: 10px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, #0d7377, #14a085); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+  .progress-text { text-align: right; font-size: 13px; color: #888; margin-bottom: 24px; }
+  .question-number { font-size: 12px; color: #14a085; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .question-text { font-size: 18px; font-weight: 600; color: #2d3748; margin-bottom: 24px; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option { padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; font-size: 15px; color: #4a5568; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+  .option:hover:not(.answered) { border-color: #14a085; background: #f0fdfd; color: #0d7377; }
+  .option .letter { width: 28px; height: 28px; border-radius: 50%; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .option.correct { border-color: #38a169; background: #f0fff4; color: #276749; }
+  .option.correct .letter { background: #38a169; color: white; }
+  .option.wrong { border-color: #e53e3e; background: #fff5f5; color: #c53030; }
+  .option.wrong .letter { background: #e53e3e; color: white; }
+  .option.answered { cursor: default; }
+  .feedback { margin-top: 20px; padding: 16px; border-radius: 12px; display: none; font-size: 14px; line-height: 1.6; }
+  .feedback.correct-fb { background: #f0fff4; border: 1px solid #9ae6b4; color: #276749; }
+  .feedback.wrong-fb { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; }
+  .feedback strong { font-weight: 700; }
+  .next-btn { margin-top: 24px; width: 100%; padding: 14px; background: linear-gradient(135deg, #0d7377, #14a085); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; display: none; transition: opacity 0.2s; }
+  .next-btn:hover { opacity: 0.9; }
+  .results { text-align: center; display: none; }
+  .results .score-emoji { font-size: 64px; }
+  .results h2 { font-size: 26px; color: #0d7377; margin: 16px 0 8px; }
+  .results .score-display { font-size: 52px; font-weight: 800; color: #0d7377; margin: 16px 0; }
+  .results .score-label { color: #888; margin-bottom: 24px; }
+  .grade-bar { background: #e8f5f5; border-radius: 20px; height: 16px; overflow: hidden; margin: 16px 0; }
+  .grade-fill { background: linear-gradient(90deg, #0d7377, #38a169); height: 100%; border-radius: 20px; transition: width 1s ease 0.3s; }
+  .grade-text { font-size: 20px; font-weight: 700; padding: 8px 20px; border-radius: 30px; display: inline-block; margin: 12px 0; }
+  .grade-A { background: #f0fff4; color: #276749; }
+  .grade-B { background: #ebf8ff; color: #2b6cb0; }
+  .grade-C { background: #fffff0; color: #744210; }
+  .grade-D { background: #fff5f5; color: #c53030; }
+  .restart-btn { margin-top: 24px; padding: 14px 32px; background: linear-gradient(135deg, #0d7377, #14a085); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+  .restart-btn:hover { opacity: 0.9; }
+  .correct-count { margin: 8px 0; color: #666; }
+  .home-link { display: block; text-align: center; margin-top: 16px; color: #0d7377; text-decoration: none; font-size: 14px; }
+  .home-link:hover { text-decoration: underline; }
+  @media (max-width: 500px) { .quiz-container { padding: 24px 20px; } .question-text { font-size: 16px; } .option { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="header">
+    <div class="emoji">❤️</div>
+    <h1>Herz-Kreislauf & Stoffwechselerkrankungen</h1>
+    <div class="subtitle">1. Semester – Ernährungstherapie</div>
+  </div>
+  <div id="quiz-body">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="question-number" id="q-number"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Weiter →</button>
+  </div>
+  <div class="results" id="results">
+    <div class="score-emoji" id="result-emoji"></div>
+    <h2>Quiz abgeschlossen!</h2>
+    <div class="score-display" id="final-score"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="grade-bar"><div class="grade-fill" id="grade-fill"></div></div>
+    <div class="grade-text" id="grade-text"></div>
+    <div class="correct-count" id="correct-count"></div>
+    <button class="restart-btn" onclick="restart()">Quiz wiederholen</button>
+    <a href="Quiz_Startseite.html" class="home-link">Zurck zur bersicht</a>
+  </div>
+</div>
+<script>
+const questions = [
+  {
+    "question": "Was ist die häufigste Todesursache in Deutschland?",
+    "options": [
+      "Krebs",
+      "Herzerkrankungen (KHK, Herzinfarkt, Herzschwäche)",
+      "Infektionskrankheiten",
+      "Diabetes mellitus"
+    ],
+    "correct": 1,
+    "explanation": "In Deutschland geht jeder vierte Todesfall auf ein krankes Herz zurück. Koronare Herzkrankheit (KHK), Herzinfarkt und Herzschwäche führen die Statistik an."
+  },
+  {
+    "question": "Ab welchem BMI liegt eine Adipositas (Grad I) vor?",
+    "options": [
+      "BMI ≥ 25 kg/m²",
+      "BMI ≥ 27 kg/m²",
+      "BMI ≥ 30 kg/m²",
+      "BMI ≥ 35 kg/m²"
+    ],
+    "correct": 2,
+    "explanation": "Eine Adipositas liegt ab einem BMI ≥ 30 kg/m² vor. BMI 25–29,9 kg/m² entspricht Präadipositas/Übergewicht. Adipositas ist eine chronische Erkrankung mit hoher Rezidivneigung."
+  },
+  {
+    "question": "Welcher BMI-Wert hatte Patient Herr Müller (50 Jahre, 1,76 m, 125 kg)?",
+    "options": [
+      "BMI 32 – Adipositas Grad I",
+      "BMI 36 – Adipositas Grad II",
+      "BMI 40 – Adipositas Grad III",
+      "BMI 45 – Adipositas Grad III"
+    ],
+    "correct": 2,
+    "explanation": "BMI = 125 kg ÷ (1,76 m)² = 40,3 kg/m² → Adipositas Grad III. Das wünschenswerte Körpergewicht wäre ca. 76 kg (BMI ~24,5). Schon 5 % Gewichtsverlust (ca. 6,5 kg) würde Herrn Müller erheblich nützen."
+  },
+  {
+    "question": "Was ist für die Gewichtsreduktion bei Adipositas entscheidend?",
+    "options": [
+      "Die richtige Makronährstoffzusammensetzung (z.B. Low Carb)",
+      "Das Energiedefizit – nicht die Makronährstoffzusammensetzung",
+      "Ausschließlich sportliche Aktivität",
+      "Hochproteindiäten ohne Kalorienreduktion"
+    ],
+    "correct": 1,
+    "explanation": "Nicht die Makronährstoffzusammensetzung, sondern das Energiedefizit ist für die Gewichtsreduktion ausschlaggebend. Empfohlen: ein Defizit von 500–600 kcal/Tag."
+  },
+  {
+    "question": "Wie viel Minuten Bewegung pro Woche sind bei Adipositas-Therapie angezeigt?",
+    "options": [
+      "Mindestens 30 min/Woche",
+      "Mindestens 75 min/Woche",
+      "Über 150 min/Woche",
+      "Über 300 min/Woche"
+    ],
+    "correct": 2,
+    "explanation": "Neben dem Energiedefizit ist gesteigerte Bewegung auf >150 min/Woche bei Adipositas-Therapie ausdrücklich empfohlen."
+  },
+  {
+    "question": "Was senkt LDL-Cholesterin bei Hypercholesterinämie besonders effektiv?",
+    "options": [
+      "Erhöhter Konsum gesättigter Fettsäuren",
+      "Lösliche Ballaststoffe (z.B. Pektine, Betaglukane) und Phytosterine",
+      "Mehr tierisches Eiweiß und Vollmilch",
+      "Fettlösliche Vitamine A, D, E, K"
+    ],
+    "correct": 1,
+    "explanation": "Lösliche Ballaststoffe (Pektine, Betaglukane) senken LDL-Cholesterin. Phytosterine/-stanole (2 g/Tag) können LDL-Cholesterin ebenfalls senken. Gesättigte Fettsäuren erhöhen LDL dagegen."
+  },
+  {
+    "question": "Auf welchen Wert soll die Kochsalzzufuhr bei arterieller Hypertonie begrenzt werden?",
+    "options": [
+      "< 2 g NaCl/Tag",
+      "< 5 g NaCl/Tag",
+      "< 10 g NaCl/Tag",
+      "< 15 g NaCl/Tag"
+    ],
+    "correct": 1,
+    "explanation": "Bei arterieller Hypertonie soll die Kochsalzzufuhr auf < 5 g/Tag (2,0 g Natrium/Tag) begrenzt werden. Gleichzeitig sollte die Kaliumzufuhr auf 3.500–4.700 mg/Tag gesteigert werden."
+  },
+  {
+    "question": "Was ist bei Hypertriglyzeridämie besonders wichtig zu meiden?",
+    "options": [
+      "Pflanzliche Öle und Omega-3-Fettsäuren",
+      "Freie Zucker, zuckerhaltige Getränke und Alkohol",
+      "Vollkornprodukte und Hülsenfrüchte",
+      "Mageres Fleisch und Milchprodukte"
+    ],
+    "correct": 1,
+    "explanation": "Bei Hypertriglyzeridämie (VLDL erhöht) sind freie Zucker (max. 10 En%), zuckerhaltige Getränke und konsequenter Alkoholverzicht entscheidend. Die KH-Zufuhr wird auf max. 50 En% beschränkt."
+  },
+  {
+    "question": "Wie wird der Waist-to-Hip-Ratio für Männer bewertet?",
+    "options": [
+      "Normal < 0,8; erhöht ≥ 0,8",
+      "Normal < 1,0; erhöht ≥ 1,0 (Grenzwert Risiko: 94 cm Taillenumfang)",
+      "Normal < 1,2; erhöht ≥ 1,2",
+      "Normal < 0,5; erhöht ≥ 0,5"
+    ],
+    "correct": 1,
+    "explanation": "Bei Männern gilt Waist-to-Hip < 1,0 als normal. Der Taillenumfang-Grenzwert liegt bei 94 cm (Risiko) bzw. 102 cm (erhöhtes Risiko). Bei Frauen: < 0,88 normal, Grenzwert 80/88 cm."
+  },
+  {
+    "question": "Was ist bezüglich Zucker bei Diabetes mellitus Typ 2 korrekt?",
+    "options": [
+      "Zucker muss vollständig aus der Ernährung ausgeschlossen werden",
+      "Kein genereller Ausschluss von Zucker – aber größere Mengen freier Zucker (> 10 En%) sollten vermieden werden",
+      "Zuckeralkohole wie Sorbit sind uneingeschränkt erlaubt",
+      "Fruchtsäfte als gesunde Zuckeralternative empfohlen"
+    ],
+    "correct": 1,
+    "explanation": "Ein genereller Ausschluss von Zucker ist bei DM Typ 2 nicht erforderlich. Größere Mengen freier Zucker (>10 En%), zugesetzte Zucker, Honig, Sirup und Fruchtsäfte sollten jedoch vermieden werden."
+  },
+  {
+    "question": "Was senkt Ballaststoffe aus Haferflocken und Früchten im Körper?",
+    "options": [
+      "Blutzucker",
+      "Erhöhte Blutfettspiegel (Cholesterin)",
+      "Harnsäure",
+      "Blutdruck"
+    ],
+    "correct": 1,
+    "explanation": "Wasserlösliche Ballaststoffe aus Haferflocken und Früchten (Betaglukane, Pektine) senken erhöhte Blutfettspiegel, indem sie Gallensäuren binden – diese bestehen zu 80% aus Cholesterin."
+  },
+  {
+    "question": "Wann kann bei extremer Adipositas ein chirurgischer Eingriff erwogen werden?",
+    "options": [
+      "Bereits ab BMI 25 kg/m²",
+      "Bei BMI > 30 mit Bluthochdruck",
+      "Bei extremer Adipositas, wenn konservative Therapie nicht ausreicht",
+      "Generell ab BMI 35, ohne weitere Voraussetzungen"
+    ],
+    "correct": 2,
+    "explanation": "Ein chirurgischer Eingriff kann bei extremer Adipositas erwogen werden, wenn durch konventionelle Gewichtsreduktion das Therapieziel nicht erreicht werden kann. Eine Gewichtsabnahme von >5% in 6–12 Monaten ist sonst das Ziel."
+  }
+];
+let current = 0, score = 0;
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('progress-text').textContent = `Frage ${current + 1} von ${questions.length}`;
+  document.getElementById('q-number').textContent = `Frage ${current + 1}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectAnswer(i, q.correct, q.explanation);
+    opts.appendChild(div);
+  });
+}
+function selectAnswer(selected, correct, explanation) {
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => { o.classList.add('answered'); o.onclick = null; });
+  const fb = document.getElementById('feedback');
+  if (selected === correct) {
+    opts[selected].classList.add('correct');
+    fb.className = 'feedback correct-fb';
+    fb.innerHTML = '<strong>Richtig!</strong> ' + explanation;
+    score++;
+  } else {
+    opts[selected].classList.add('wrong');
+    opts[correct].classList.add('correct');
+    fb.className = 'feedback wrong-fb';
+    fb.innerHTML = '<strong>Leider falsch.</strong> Die richtige Antwort ist: <strong>' + questions[current].options[correct] + '</strong>. ' + explanation;
+  }
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = current < questions.length - 1 ? 'Weiter →' : 'Ergebnis anzeigen';
+}
+function nextQuestion() {
+  current++;
+  if (current < questions.length) { showQuestion(); } else { showResults(); }
+}
+function showResults() {
+  document.getElementById('quiz-body').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = pct + '%';
+  document.getElementById('score-label').textContent = score + ' von ' + questions.length + ' Fragen richtig beantwortet';
+  setTimeout(() => { document.getElementById('grade-fill').style.width = pct + '%'; }, 100);
+  let emoji, grade, gradeClass;
+  if (pct >= 90) { emoji=''; grade='Sehr gut berschuss!'; gradeClass='grade-A'; }
+  else if (pct >= 75) { emoji=''; grade='Gut – Weiter so!'; gradeClass='grade-B'; }
+  else if (pct >= 60) { emoji=''; grade='Befriedigend – Fast geschafft!'; gradeClass='grade-C'; }
+  else { emoji=''; grade='Noch etwas bung ntig'; gradeClass='grade-D'; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('grade-text').className = 'grade-text ' + gradeClass;
+  document.getElementById('grade-text').textContent = grade;
+  document.getElementById('correct-count').textContent = '  ' + score + '/' + questions.length + ' korrekte Antworten';
+}
+function restart() {
+  current = 0; score = 0;
+  document.getElementById('quiz-body').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>

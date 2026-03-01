@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Darmerkrankungen, Leber & Rheuma</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0d7377 0%, #14a085 50%, #07c0ba 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .quiz-container {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 720px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .header { text-align: center; margin-bottom: 30px; }
+  .header .emoji { font-size: 48px; }
+  .header h1 { font-size: 22px; color: #0d7377; margin-top: 10px; font-weight: 700; }
+  .header .subtitle { color: #888; font-size: 14px; margin-top: 4px; }
+  .progress-bar { background: #e8f5f5; border-radius: 10px; height: 8px; margin-bottom: 10px; overflow: hidden; }
+  .progress-fill { background: linear-gradient(90deg, #0d7377, #14a085); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+  .progress-text { text-align: right; font-size: 13px; color: #888; margin-bottom: 24px; }
+  .question-number { font-size: 12px; color: #14a085; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .question-text { font-size: 18px; font-weight: 600; color: #2d3748; margin-bottom: 24px; line-height: 1.5; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option { padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; font-size: 15px; color: #4a5568; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+  .option:hover:not(.answered) { border-color: #14a085; background: #f0fdfd; color: #0d7377; }
+  .option .letter { width: 28px; height: 28px; border-radius: 50%; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .option.correct { border-color: #38a169; background: #f0fff4; color: #276749; }
+  .option.correct .letter { background: #38a169; color: white; }
+  .option.wrong { border-color: #e53e3e; background: #fff5f5; color: #c53030; }
+  .option.wrong .letter { background: #e53e3e; color: white; }
+  .option.answered { cursor: default; }
+  .feedback { margin-top: 20px; padding: 16px; border-radius: 12px; display: none; font-size: 14px; line-height: 1.6; }
+  .feedback.correct-fb { background: #f0fff4; border: 1px solid #9ae6b4; color: #276749; }
+  .feedback.wrong-fb { background: #fff5f5; border: 1px solid #feb2b2; color: #c53030; }
+  .feedback strong { font-weight: 700; }
+  .next-btn { margin-top: 24px; width: 100%; padding: 14px; background: linear-gradient(135deg, #0d7377, #14a085); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; display: none; transition: opacity 0.2s; }
+  .next-btn:hover { opacity: 0.9; }
+  .results { text-align: center; display: none; }
+  .results .score-emoji { font-size: 64px; }
+  .results h2 { font-size: 26px; color: #0d7377; margin: 16px 0 8px; }
+  .results .score-display { font-size: 52px; font-weight: 800; color: #0d7377; margin: 16px 0; }
+  .results .score-label { color: #888; margin-bottom: 24px; }
+  .grade-bar { background: #e8f5f5; border-radius: 20px; height: 16px; overflow: hidden; margin: 16px 0; }
+  .grade-fill { background: linear-gradient(90deg, #0d7377, #38a169); height: 100%; border-radius: 20px; transition: width 1s ease 0.3s; }
+  .grade-text { font-size: 20px; font-weight: 700; padding: 8px 20px; border-radius: 30px; display: inline-block; margin: 12px 0; }
+  .grade-A { background: #f0fff4; color: #276749; }
+  .grade-B { background: #ebf8ff; color: #2b6cb0; }
+  .grade-C { background: #fffff0; color: #744210; }
+  .grade-D { background: #fff5f5; color: #c53030; }
+  .restart-btn { margin-top: 24px; padding: 14px 32px; background: linear-gradient(135deg, #0d7377, #14a085); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+  .restart-btn:hover { opacity: 0.9; }
+  .correct-count { margin: 8px 0; color: #666; }
+  .home-link { display: block; text-align: center; margin-top: 16px; color: #0d7377; text-decoration: none; font-size: 14px; }
+  .home-link:hover { text-decoration: underline; }
+  @media (max-width: 500px) { .quiz-container { padding: 24px 20px; } .question-text { font-size: 16px; } .option { font-size: 14px; } }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="header">
+    <div class="emoji">🫁</div>
+    <h1>Darmerkrankungen, Leber & Rheuma</h1>
+    <div class="subtitle">2.2. Semester – Rund um die Verdauung II</div>
+  </div>
+  <div id="quiz-body">
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="question-number" id="q-number"></div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Weiter →</button>
+  </div>
+  <div class="results" id="results">
+    <div class="score-emoji" id="result-emoji"></div>
+    <h2>Quiz abgeschlossen!</h2>
+    <div class="score-display" id="final-score"></div>
+    <div class="score-label" id="score-label"></div>
+    <div class="grade-bar"><div class="grade-fill" id="grade-fill"></div></div>
+    <div class="grade-text" id="grade-text"></div>
+    <div class="correct-count" id="correct-count"></div>
+    <button class="restart-btn" onclick="restart()">Quiz wiederholen</button>
+    <a href="Quiz_Startseite.html" class="home-link">Zurck zur bersicht</a>
+  </div>
+</div>
+<script>
+const questions = [
+  {
+    "question": "Was ist bei der nicht-alkoholischen Fettlebererkrankung (NAFLD) ernährungstherapeutisch besonders wichtig?",
+    "options": [
+      "Erhöhte Proteinzufuhr und Fastenperioden",
+      "Nachhaltige Gewichtsreduktion, gezielte Fettauswahl, reduzierte KH und Alkoholverzicht",
+      "Strikte Fettreduktion auf < 10 En%",
+      "Ausschließlich vegane Kost"
+    ],
+    "correct": 1,
+    "explanation": "Bei NAFLD werden empfohlen: nachhaltige Gewichtsreduktion bei Übergewicht, gezielte Fettauswahl (eher steigern), KH-Zufuhr eher vermindern, mediterrane Kost (möglicherweise vorteilhaft) und Alkoholverzicht. Kaffeekonsum kann aufgrund hepatoprotektiver Effekte empfohlen werden."
+  },
+  {
+    "question": "Welche Proteinzufuhr wird bei alkoholischer Steatohepatitis empfohlen?",
+    "options": [
+      "0,5 g/kg KG/Tag (strenge Restriktion)",
+      "0,8 g/kg KG/Tag",
+      "1,2–1,5 g/kg KG/Tag",
+      "3,0 g/kg KG/Tag"
+    ],
+    "correct": 2,
+    "explanation": "Bei alkoholischer Steatohepatitis soll eine Energiezufuhr von 30–35 kcal/kg KG/Tag und eine Proteinzufuhr von 1,2–1,5 g/kg KG/Tag angestrebt werden. Alkoholkarenz steht im Vordergrund."
+  },
+  {
+    "question": "Was sind VKAS und wann werden sie bei Lebererkrankungen eingesetzt?",
+    "options": [
+      "Vitaminpräparate bei Leberzirrhose",
+      "Verzweigtkettige Aminosäuren (Leucin, Isoleucin, Valin) bei Proteinintoleranz und hepatischer Enzephalopathie",
+      "Vakzine gegen viral-assoziierte Lebererkrankungen",
+      "Vasodilatierende Substanzen zur Verbesserung der Leberdurchblutung"
+    ],
+    "correct": 1,
+    "explanation": "VKAS = Verzweigtkettige Aminosäuren (Leucin, Isoleucin, Valin). Bei fortgeschrittener Leberzirrhose mit Proteinintoleranz: 0,25 g/kg KG/Tag oral. Sie verbessern das ereignisfreie Überleben und/oder die Lebensqualität. Hauptquellen: Milchprodukte."
+  },
+  {
+    "question": "Welche Ernährungsform kann bei Morbus Crohn im akuten Schub zur Remissionsinduktion eingesetzt werden?",
+    "options": [
+      "Ausschließlich glutenfreie Ernährung",
+      "Ausschließlich enterale Ernährung als primäre Therapieoption",
+      "Hochkalorische Supplementierung mit Proteinen",
+      "Ketogene Diät"
+    ],
+    "correct": 1,
+    "explanation": "Bei Morbus Crohn kann im akuten Schub eine ausschließlich enterale Ernährung als primäre Therapie zur Remissionsinduktion durchgeführt werden, wenn die medikamentöse Therapie nicht erreicht wurde, schlecht vertragen wird oder abgelehnt wird."
+  },
+  {
+    "question": "Auf welche Mikronährstoffe muss bei chronisch entzündlichen Darmerkrankungen (CED) besonders geachtet werden?",
+    "options": [
+      "Vitamin C, Vitamin K, Kupfer, Mangan",
+      "Kalzium, Vitamin D, Folat, Vitamin B12, Eisen und Zink",
+      "Jod, Selen, Chrom, Molybdän",
+      "Biotin, Pantothensäure, Niacin"
+    ],
+    "correct": 1,
+    "explanation": "Speziell auf Defizite von Kalzium, Vitamin D, Folat und Vitamin B12, Eisen und Zink sollte bei CED geachtet werden. Mangelernährungsscreening mindestens alle 6 Monate."
+  },
+  {
+    "question": "Was sollte bei entzündlich-rheumatischen Krankheiten aus der Ernährung reduziert werden?",
+    "options": [
+      "Omega-3-Fettsäuren und Fisch",
+      "Arachidonsäure (durch Begrenzung des Verzehrs tierischer Lebensmittel)",
+      "Vitamin C und Antioxidantien",
+      "Ballaststoffe und pflanzliche Kost"
+    ],
+    "correct": 1,
+    "explanation": "Aus Arachidonsäure werden proinflammatorische Eicosanoide gebildet. Arachidonsäure sollte auf 80 bzw. 50 mg/Tag begrenzt werden. Reich an Arachidonsäure: Schweineschmalz, Suppenhuhn, Innereien, Wurstwaren."
+  },
+  {
+    "question": "Was empfiehlt sich zur Prävention der Divertikelkrankheit?",
+    "options": [
+      "Fleischreiche Ernährung mit wenig Ballaststoffen",
+      "Ballaststoffreiche Ernährung mit wenig Fleisch, regelmäßige Bewegung, Normalgewicht",
+      "Ausschließlich flüssige Ernährung",
+      "Meidung von Nüssen und Körnern wegen Entzündungsrisiko"
+    ],
+    "correct": 1,
+    "explanation": "Zur Prävention der Divertikelkrankheit: ballaststoffreiche Ernährung mit wenig Fleisch, regelmäßige körperliche Aktivität und Erhalt des Normalgewichts. Nüsse und Körner erhöhen das Risiko für Divertikulitis NICHT."
+  },
+  {
+    "question": "Wie sollte die Kochsalzzufuhr bei Aszites (Komplikation der Leberzirrhose) aussehen?",
+    "options": [
+      "Immer strenge Kochsalzrestriktion < 2 g NaCl/Tag",
+      "Nur bei refraktärem Aszites diätetische Restriktion (max. 5 g NaCl/Tag) nach Ausschöpfung medikamentöser Maßnahmen",
+      "Kochsalz komplett meiden, Flüssigkeit auf 500 ml/Tag reduzieren",
+      "Kochsalzzufuhr erhöhen zur Verbesserung des Natriumhaushalts"
+    ],
+    "correct": 1,
+    "explanation": "Nur Patienten mit refraktärem Aszites (nach Ausschöpfung medikamentöser Maßnahmen) sollten eine Kochsalzrestriktion (max. 5 g NaCl/Tag) einhalten. Bei Serum-Natrium > 125 mmol/l ist Flüssigkeitsrestriktion nicht erforderlich."
+  },
+  {
+    "question": "Was verbessert die Verträglichkeit von Mahlzeiten bei gastrointestinalen Erkrankungen allgemein?",
+    "options": [
+      "Wenige große Mahlzeiten, viel Alkohol zur Entspannung der Darmmuskulatur",
+      "Mehrere kleine Mahlzeiten, Essen und Trinken trennen, gut kauen, hyperosmolare Getränke verdünnen",
+      "Ausschließlich Rohkost, viel langfaseriges Gemüse",
+      "Hastiges Essen zur Minimierung der Magenverweildauer"
+    ],
+    "correct": 1,
+    "explanation": "Verträglichkeit steigern durch: mehrere kleine Mahlzeiten, Essen und Trinken trennen, gutes Kauen, hyperosmolare Säfte 2–3fach verdünnen, langfaseriges Gemüse und blähende Lebensmittel meiden."
+  },
+  {
+    "question": "Was ist bei chronischer Obstipation bezüglich Flüssigkeit und Ballaststoffen empfohlen?",
+    "options": [
+      "Wenig Flüssigkeit und ballaststoffarme Kost",
+      "Mindestens 1,5–2 Liter täglich und Ballaststoffzufuhr > 30 g/Tag",
+      "Ausschließlich Probiotika ohne Ernährungsanpassung",
+      "Flüssigkeitsrestriktion auf 1 Liter/Tag"
+    ],
+    "correct": 1,
+    "explanation": "Bei chronischer Obstipation: tägliche Trinkmenge mindestens 1,5–2 Liter und Ballaststoffzufuhr > 30 g/Tag. Probiotika können bei funktioneller chronischer Obstipation zusätzlich versucht werden."
+  }
+];
+let current = 0, score = 0;
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = ((current / questions.length) * 100) + '%';
+  document.getElementById('progress-text').textContent = `Frage ${current + 1} von ${questions.length}`;
+  document.getElementById('q-number').textContent = `Frage ${current + 1}`;
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectAnswer(i, q.correct, q.explanation);
+    opts.appendChild(div);
+  });
+}
+function selectAnswer(selected, correct, explanation) {
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => { o.classList.add('answered'); o.onclick = null; });
+  const fb = document.getElementById('feedback');
+  if (selected === correct) {
+    opts[selected].classList.add('correct');
+    fb.className = 'feedback correct-fb';
+    fb.innerHTML = '<strong>Richtig!</strong> ' + explanation;
+    score++;
+  } else {
+    opts[selected].classList.add('wrong');
+    opts[correct].classList.add('correct');
+    fb.className = 'feedback wrong-fb';
+    fb.innerHTML = '<strong>Leider falsch.</strong> Die richtige Antwort ist: <strong>' + questions[current].options[correct] + '</strong>. ' + explanation;
+  }
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+  document.getElementById('next-btn').textContent = current < questions.length - 1 ? 'Weiter →' : 'Ergebnis anzeigen';
+}
+function nextQuestion() {
+  current++;
+  if (current < questions.length) { showQuestion(); } else { showResults(); }
+}
+function showResults() {
+  document.getElementById('quiz-body').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('final-score').textContent = pct + '%';
+  document.getElementById('score-label').textContent = score + ' von ' + questions.length + ' Fragen richtig beantwortet';
+  setTimeout(() => { document.getElementById('grade-fill').style.width = pct + '%'; }, 100);
+  let emoji, grade, gradeClass;
+  if (pct >= 90) { emoji=''; grade='Sehr gut berschuss!'; gradeClass='grade-A'; }
+  else if (pct >= 75) { emoji=''; grade='Gut – Weiter so!'; gradeClass='grade-B'; }
+  else if (pct >= 60) { emoji=''; grade='Befriedigend – Fast geschafft!'; gradeClass='grade-C'; }
+  else { emoji=''; grade='Noch etwas bung ntig'; gradeClass='grade-D'; }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('grade-text').className = 'grade-text ' + gradeClass;
+  document.getElementById('grade-text').textContent = grade;
+  document.getElementById('correct-count').textContent = '  ' + score + '/' + questions.length + ' korrekte Antworten';
+}
+function restart() {
+  current = 0; score = 0;
+  document.getElementById('quiz-body').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>
